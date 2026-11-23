@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Protocol BJJ</title>
+<style>
+  :root{
+    --bg:#0b0b0c; --card:#ffffff; --ink:#0e0e10; --ink2:#55555c;
+    --accent:#43e0da; --teal-ink:#062423; --chip:#1a1a1d; --chipline:#2a2a2e;
+    --green:#34d399; --amber:#fbbf24; --gray:#9b9ba3;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--bg); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.5; padding-bottom:84px;}
+  .wrap{max-width:640px; margin:0 auto; padding:0 16px;}
+  header{padding:26px 0 18px;}
+  .kicker{color:var(--accent); font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-bottom:6px;}
+  .brand{font-family:Impact,"Arial Black",sans-serif; font-size:2.1rem; letter-spacing:.02em; text-transform:uppercase; line-height:1;}
+  .brand small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:.85rem; font-weight:400; letter-spacing:0; text-transform:none; color:#c9c9cf; margin-left:8px;}
+  .tag{color:#c9c9cf; font-size:.88rem; margin-top:8px; max-width:34em;}
+  .addon{display:inline-block; margin-top:12px; background:var(--accent); color:var(--teal-ink); font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:5px 12px; border-radius:999px;}
+  .tiles{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:18px 0 6px;}
+  .tile{background:var(--card); color:var(--ink); border-radius:22px; padding:14px 14px 12px; text-align:center;}
+  .tile .num{font-family:Impact,"Arial Black",sans-serif; font-size:1.7rem; line-height:1;}
+  .tile .lbl{font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink2); margin-top:4px;}
+  .beltbar{height:12px; border-radius:999px; background:var(--chip); overflow:hidden; margin-top:14px;}
+  .beltfill{height:100%; width:0%; background:var(--accent); border-radius:999px; transition:width .4s ease;}
+  .beltlabel{font-size:.78rem; color:#9b9ba3; margin-top:6px;}
+  nav{position:fixed; bottom:0; left:0; right:0; background:rgba(11,11,12,.96); backdrop-filter:blur(8px); border-top:1px solid var(--chipline); z-index:10; padding:10px 0 calc(10px + env(safe-area-inset-bottom));}
+  .navin{max-width:640px; margin:0 auto; display:flex; gap:8px; padding:0 16px;}
+  nav button{flex:1; border:1px solid var(--chipline); background:var(--chip); color:#c9c9cf; font-size:.78rem; font-weight:700; padding:11px 4px; border-radius:999px; cursor:pointer; letter-spacing:.04em;}
+  nav button.active{background:var(--accent); color:var(--teal-ink); border-color:var(--accent);}
+  main{padding-top:8px;}
+  .tab{display:none;} .tab.active{display:block;}
+  h2{font-family:Impact,"Arial Black",sans-serif; font-size:1.15rem; letter-spacing:.04em; text-transform:uppercase; margin:24px 0 10px; color:#fff;}
+  .card{background:var(--card); color:var(--ink); border-radius:22px; padding:16px 18px; margin-bottom:12px;}
+  .card h3{margin:0 0 6px; font-size:1rem;}
+  .card p{margin:0; color:var(--ink2); font-size:.89rem;}
+  .card ul{margin:8px 0 0; padding-left:18px; color:var(--ink2); font-size:.89rem;}
+  .card ul li{margin-bottom:3px;}
+  .pill{display:inline-flex; align-items:center; gap:6px; background:#0e0e10; color:#fff; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:4px 11px; border-radius:999px; margin-bottom:8px;}
+  .dot{width:8px; height:8px; border-radius:50%;}
+  .dot.c{background:var(--accent);} .dot.g{background:var(--green);} .dot.a{background:var(--amber);}
+  .notecard{background:var(--card); border-radius:22px; padding:16px 18px; margin-bottom:12px; color:var(--ink); border-left:6px solid var(--accent);}
+  .notecard p{color:var(--ink2); font-size:.89rem; margin:0;}
+  .notecard b{color:var(--ink);}
+  .cat{background:var(--card); color:var(--ink); border-radius:22px; padding:15px 18px; margin-bottom:10px;}
+  .cathead{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .catname{font-size:.97rem; font-weight:700;}
+  .catreq{flex-shrink:0; background:#0e0e10; color:#fff; font-size:.66rem; font-weight:800; letter-spacing:.1em; padding:4px 10px; border-radius:999px;}
+  .pick{display:flex; align-items:center; gap:10px; margin-top:11px; padding-top:11px; border-top:1px solid #ececf0;}
+  .pick .info{flex:1; min-width:0;}
+  .pick .name{font-size:.89rem; font-weight:600;}
+  .pick .by{font-size:.76rem; color:var(--ink2);}
+  a.watch{flex-shrink:0; text-decoration:none; background:var(--accent); color:var(--teal-ink); font-size:.74rem; font-weight:800; letter-spacing:.04em; padding:8px 14px; border-radius:999px;}
+  a.watch:active{opacity:.85;}
+  .tech{background:var(--card); color:var(--ink); border-radius:22px; padding:13px 16px; margin-bottom:8px; display:flex; align-items:center; gap:10px;}
+  .tech .info{flex:1; min-width:0;}
+  .tech .name{font-size:.9rem; font-weight:600;}
+  .tech .why{font-size:.76rem; color:var(--ink2); margin-top:1px;}
+  .chipbtn{flex-shrink:0; border:none; border-radius:999px; font-size:.68rem; font-weight:800; letter-spacing:.04em; padding:8px 10px; cursor:pointer; min-width:88px;}
+  .chipbtn.s0{background:#ececf0; color:#55555c;}
+  .chipbtn.s1{background:var(--amber); color:#231a02;}
+  .chipbtn.s2{background:var(--green); color:#06231a;}
+  .secline{display:flex; align-items:baseline; gap:8px; margin:22px 0 10px;}
+  .secline h2{margin:0;}
+  .secline .count{color:#9b9ba3; font-size:.8rem;}
+  .legend{display:flex; gap:8px; margin:12px 0 14px; flex-wrap:wrap;}
+  .legend span{font-size:.68rem; font-weight:800; letter-spacing:.04em; padding:5px 12px; border-radius:999px;}
+  .l0{background:#2a2a2e; color:#c9c9cf;} .l1{background:var(--amber); color:#231a02;} .l2{background:var(--green); color:#06231a;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">A Protocol track</div>
+  <div class="brand">Protocol BJJ <small>by MAAN.life</small></div>
+  <div class="tag">The path to blue belt, trained like an adult. Built to run alongside Protocol MidLife Shred: your mat days are already green days.</div>
+  <span class="addon">$7.99/mo &middot; Bundle with MidLife Shred $12.99/mo</span>
+  <div class="tiles">
+    <div class="tile"><div class="num" id="t-solid">0</div><div class="lbl">Solid</div></div>
+    <div class="tile"><div class="num" id="t-drill">0</div><div class="lbl">Drilling</div></div>
+    <div class="tile"><div class="num">16</div><div class="lbl">Test slots</div></div>
+  </div>
+  <div class="beltbar"><div class="beltfill" id="beltfill"></div></div>
+  <div class="beltlabel"><b id="solidcount" style="color:#fff">0</b> of <span id="totalcount">36</span> techniques solid. Progress saves on this device.</div>
+</header>
+
+<main>
+
+<!-- ============ TEST TAB ============ -->
+<div class="tab active" id="tab-test">
+  <div class="notecard"><p><b>Your academy's official blue belt test.</b> Thirteen categories, sixteen demonstrations. Each slot has a recommended technique and a video from a trusted instructor. Where the test asks for two, the pair is chosen so each covers the other's failure.</p></div>
+  <div id="officiallist"></div>
+  <h2>Running the test</h2>
+  <div class="card">
+    <span class="pill"><span class="dot c"></span>Mock test</span>
+    <h3>Rehearse it as a test, not a class</h3>
+    <p>Twice in the final month, have a partner call each category in order while you demonstrate from memory, both sides where it applies. Any hesitation puts that technique back in the weekly rotation.</p>
+  </div>
+</div>
+
+<!-- ============ PLAN TAB ============ -->
+<div class="tab" id="tab-plan">
+  <h2>The 16-week block</h2>
+  <div class="card">
+    <span class="pill"><span class="dot c"></span>Weeks 1 to 4</span>
+    <h3>Survive: escapes and defense</h3>
+    <p>Blue belt starts with not getting stuck. Everything else is built on calm, correct escapes.</p>
+    <ul>
+      <li>Mount escapes, side control escapes, back escape, shrimping, breakfalls</li>
+      <li>Positional sparring: start every round under mount or side control</li>
+      <li>Week 4 check: escape mount and side control against a resisting partner your size</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="pill"><span class="dot c"></span>Weeks 5 to 8</span>
+    <h3>Closed guard: sweep or submit</h3>
+    <p>Your guard should be a problem for people. Break posture first, then attack in combinations.</p>
+    <ul>
+      <li>Posture control, scissor and hip bump sweeps, collar choke, armbar, triangle, kimura</li>
+      <li>Drill the chains: collar choke to armbar, hip bump to kimura to guillotine</li>
+      <li>Week 8 check: sweep or submit from closed guard in live rounds without stalling</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="pill"><span class="dot c"></span>Weeks 9 to 12</span>
+    <h3>Pass, pin and attack from top</h3>
+    <p>Top pressure wins tests. Open the guard safely, own one pass, then hold and finish.</p>
+    <ul>
+      <li>Standing guard break, knee slice, toreando, side control and mount control, americana, armbar, ezekiel, knee on belly</li>
+      <li>Positional sparring: start inside closed guard, work to mount, attack</li>
+      <li>Week 12 check: pass a same-rank guard and hold mount for 30 seconds</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="pill"><span class="dot c"></span>Weeks 13 to 16</span>
+    <h3>Back, standing and the mock test</h3>
+    <p>Round out the set, then rehearse until demonstration day is boring.</p>
+    <ul>
+      <li>Back takes, back control, rear naked choke, throws, self defense</li>
+      <li>Weeks 15 and 16: run the official list twice, full order, both sides</li>
+      <li>Week 16 check: every slot on the Test tab feels automatic</li>
+    </ul>
+  </div>
+
+  <h2>The weekly template</h2>
+  <div class="card"><span class="pill"><span class="dot g"></span>Mat day 1</span><h3>Class plus drilling</h3><p>Take class, then 15 minutes with a partner on this block's techniques. Ten clean reps each side.</p></div>
+  <div class="card"><span class="pill"><span class="dot g"></span>Mat day 2</span><h3>Class plus positional sparring</h3><p>Three or four positional rounds from the block's position. Reset on escape or finish.</p></div>
+  <div class="card"><span class="pill"><span class="dot g"></span>Mat day 3</span><h3>Open mat, optional</h3><p>Flow rolls plus focused rounds. Put yourself in the block's bad position on purpose. Losing here is the fastest way to learn.</p></div>
+  <div class="card"><span class="pill"><span class="dot a"></span>Off days</span><h3>Ten minutes in the Library</h3><p>Watch one or two videos from the current block. Solo work at home: bridges, shrimps, technical stand-ups, breakfalls.</p></div>
+  <div class="notecard"><p><b>Runs with MidLife Shred.</b> Jiu Jitsu days are green days in your nutrition plan: carbs up, biggest carb meal after training, electrolytes on the mat, collagen 45 minutes before class, tart cherry the evening of hard sessions.</p></div>
+</div>
+
+<!-- ============ LIBRARY TAB ============ -->
+<div class="tab" id="tab-lib">
+  <div class="notecard"><p><b>Tap the status chip</b> to cycle: not started, drilling, solid. Solid means you can demonstrate it on command, both sides, and explain the key details. Progress saves on this device.</p></div>
+  <div class="legend"><span class="l0">NOT STARTED</span><span class="l1">DRILLING</span><span class="l2">SOLID</span></div>
+  <div id="techlist"></div>
+</div>
+
+</main>
+</div>
+
+<nav><div class="navin">
+  <button class="active" data-tab="tab-test">The Test</button>
+  <button data-tab="tab-plan">Plan</button>
+  <button data-tab="tab-lib">Library</button>
+</div></nav>
+
+<script>
+// ===== Official academy blue belt test =====
+const OFFICIAL_TEST = [
+  {cat:"Break the Fall / Technical Lift", req:"Show 1", picks:[
+    {n:"Breakfalls and technical stand-up", c:"Jordan Teaches Jiujitsu", u:"https://www.youtube.com/watch?v=Y6S8hT8-I6E"}
+  ]},
+  {cat:"Throws: Judo or Wrestling", req:"Show 2", picks:[
+    {n:"Double leg takedown", c:"Bernardo Faria", u:"https://www.youtube.com/watch?v=hqgPcm2lDkw"},
+    {n:"Osoto gari", c:"Travis Stevens and Jimmy Pedro", u:"https://www.youtube.com/watch?v=f9urF0uIYi8"}
+  ]},
+  {cat:"Self Defense", req:"Show 1", picks:[
+    {n:"Standing headlock escape", c:"Gracie Breakdown", u:"https://www.youtube.com/watch?v=fITANAywSS8"}
+  ]},
+  {cat:"Basic Sweeps", req:"Show 2", picks:[
+    {n:"Scissor sweep", c:"Chewjitsu", u:"https://www.youtube.com/watch?v=UBf7uF5x8GQ"},
+    {n:"Hip bump sweep", c:"Chewjitsu", u:"https://www.youtube.com/watch?v=R8hCdhTaAs8"}
+  ]},
+  {cat:"Passing Guard", req:"Show 2", picks:[
+    {n:"Knee slice pass", c:"John Danaher", u:"https://www.youtube.com/watch?v=F5QOctE5fsY"},
+    {n:"Toreando pass", c:"Jon Thomas", u:"https://www.youtube.com/watch?v=BZCnqNI9CVI"}
+  ]},
+  {cat:"Escape from Mounted Position", req:"Show 2", picks:[
+    {n:"Upa, bridge and roll", c:"Jordan Teaches Jiujitsu", u:"https://www.youtube.com/watch?v=01Fe3N1vZMY"},
+    {n:"Elbow-knee escape", c:"Jordan Teaches Jiujitsu", u:"https://www.youtube.com/watch?v=4jxokEggr6s"}
+  ]},
+  {cat:"Side Control Escape", req:"Show 2", picks:[
+    {n:"Escape to guard recovery", c:"John Danaher", u:"https://www.youtube.com/watch?v=cuXq-k__9lQ"},
+    {n:"Underhook escape to knees", c:"Lachlan Giles", u:"https://www.youtube.com/watch?v=59NfnauqwIQ"}
+  ]},
+  {cat:"Submission from Guard", req:"Show 2", picks:[
+    {n:"Armbar from closed guard", c:"John Danaher", u:"https://www.youtube.com/watch?v=pQ43Oy5k9yQ"},
+    {n:"Triangle choke", c:"Jordan Teaches Jiujitsu", u:"https://www.youtube.com/watch?v=3r7xjdswykI"}
+  ]},
+  {cat:"Submission from Mounted Position", req:"Show 2", picks:[
+    {n:"Armbar from mount", c:"John Danaher", u:"https://www.youtube.com/watch?v=HCNddK4gBxg"},
+    {n:"Ezekiel choke", c:"Gracie Ohio", u:"https://www.youtube.com/watch?v=KVnengZD1XA"}
+  ]},
+  {cat:"Submission from Side Control", req:"Show 1", picks:[
+    {n:"Americana", c:"Andre Galvao", u:"https://www.youtube.com/watch?v=5M1wkbaOYUM"}
+  ]},
+  {cat:"Submission from Back Position", req:"Show 1", picks:[
+    {n:"Rear naked choke", c:"John Danaher", u:"https://www.youtube.com/watch?v=l8-JI7NND3E"}
+  ]},
+  {cat:"Back Escape", req:"Show 1", picks:[
+    {n:"Escaping back control", c:"Knight Jiu-Jitsu", u:"https://www.youtube.com/watch?v=V_U1IHL2iGQ"}
+  ]},
+  {cat:"Knee on the Stomach", req:"Show 1", picks:[
+    {n:"Knee on belly fundamentals", c:"Tarik BJJ", u:"https://www.youtube.com/watch?v=VOBpU-CkND0"}
+  ]}
+];
+
+// ===== Technique library =====
+const CURRICULUM = [
+  {section:"Escapes and Defense", block:"Weeks 1 to 4", items:[
+    {n:"Upa, bridge and roll mount escape", w:"Your first answer to mount", u:"https://www.youtube.com/watch?v=01Fe3N1vZMY", c:"Jordan Teaches Jiujitsu"},
+    {n:"Elbow-knee mount escape", w:"Pairs with the upa, they cover each other", u:"https://www.youtube.com/watch?v=4jxokEggr6s", c:"Jordan Teaches Jiujitsu"},
+    {n:"Side control escape to guard", w:"Frame, shrimp, recover. The core loop", u:"https://www.youtube.com/watch?v=cuXq-k__9lQ", c:"John Danaher"},
+    {n:"Side control escape to knees", w:"Underhook escape when guard recovery is blocked", u:"https://www.youtube.com/watch?v=59NfnauqwIQ", c:"Lachlan Giles"},
+    {n:"Back mount escape", w:"Protect the neck, win the hand fight, clear the hooks", u:"https://www.youtube.com/watch?v=V_U1IHL2iGQ", c:"Knight Jiu-Jitsu"},
+    {n:"Standing headlock escape", w:"Your self defense slot on the test", u:"https://www.youtube.com/watch?v=fITANAywSS8", c:"Gracie Breakdown"},
+    {n:"Shrimping, hip escape drill", w:"The movement inside almost every escape", u:"https://www.youtube.com/watch?v=c-uspbddRs0", c:"Jordan Teaches Jiujitsu"},
+    {n:"Breakfalls and technical stand-up", w:"First item on the official test", u:"https://www.youtube.com/watch?v=Y6S8hT8-I6E", c:"Jordan Teaches Jiujitsu"}
+  ]},
+  {section:"Closed Guard, Bottom", block:"Weeks 5 to 8", items:[
+    {n:"Breaking and controlling posture", w:"No sweep or submission works against good posture", u:"https://www.youtube.com/watch?v=ypi3ie6hKTI", c:"John Danaher"},
+    {n:"Scissor sweep", w:"Test pick, sweep slot one", u:"https://www.youtube.com/watch?v=UBf7uF5x8GQ", c:"Chewjitsu"},
+    {n:"Hip bump sweep", w:"Test pick, sweep slot two", u:"https://www.youtube.com/watch?v=R8hCdhTaAs8", c:"Chewjitsu"},
+    {n:"Flower, pendulum sweep", w:"Backup sweep if a test pick is not landing", u:"https://www.youtube.com/watch?v=NEzVVhg2p5c", c:"Keenan Cornelius"},
+    {n:"Guard retention fundamentals", w:"The skill that separates blue belts from white belts", u:"https://www.youtube.com/watch?v=-YjZGB_s5JY", c:"Lachlan Giles"}
+  ]},
+  {section:"Submissions from Guard", block:"Weeks 5 to 8", items:[
+    {n:"Cross collar choke", w:"Backup for the guard submission slots", u:"https://www.youtube.com/watch?v=uuyiUxsyywM", c:"Henry Akins"},
+    {n:"Armbar from closed guard", w:"Test pick, guard submission one", u:"https://www.youtube.com/watch?v=pQ43Oy5k9yQ", c:"John Danaher"},
+    {n:"Triangle from closed guard", w:"Test pick, guard submission two", u:"https://www.youtube.com/watch?v=3r7xjdswykI", c:"Jordan Teaches Jiujitsu"},
+    {n:"Kimura from closed guard", w:"One grip: a sweep, a submission and a back take", u:"https://www.youtube.com/watch?v=iMXfVlgOvcQ", c:"Jordan Teaches Jiujitsu"},
+    {n:"Guillotine choke", w:"Punishes bad posture and sloppy takedowns", u:"https://www.youtube.com/watch?v=VLQ-hNFQ8Kk", c:"De Groot BJJ"}
+  ]},
+  {section:"Guard Passing", block:"Weeks 9 to 12", items:[
+    {n:"Standing guard break", w:"The safe way to open closed guard before you pass", u:"https://www.youtube.com/watch?v=OYtXEqRmtCU", c:"Chewjitsu"},
+    {n:"Knee slice pass", w:"Test pick, passing slot one", u:"https://www.youtube.com/watch?v=F5QOctE5fsY", c:"John Danaher"},
+    {n:"Double under pass", w:"Backup pass, strong against flexible guards", u:"https://www.youtube.com/watch?v=fzQBlzJCpB4", c:"Bernardo Faria"},
+    {n:"Toreando, bullfighter pass", w:"Test pick, passing slot two", u:"https://www.youtube.com/watch?v=BZCnqNI9CVI", c:"Jon Thomas"}
+  ]},
+  {section:"Top Control and Attacks", block:"Weeks 9 to 12", items:[
+    {n:"Side control pressure and pins", w:"Passing means nothing if you cannot hold it", u:"https://www.youtube.com/watch?v=VF8GrJdysv0", c:"Chewjitsu"},
+    {n:"Maintaining mount", w:"Ride the bridge, grapevine, stay heavy", u:"https://www.youtube.com/watch?v=dgkI1z6y2s8", c:"Chewjitsu"},
+    {n:"Americana", w:"Test pick for submission from side control", u:"https://www.youtube.com/watch?v=5M1wkbaOYUM", c:"Andre Galvao"},
+    {n:"Armbar from mount", w:"Test pick, mount submission one", u:"https://www.youtube.com/watch?v=HCNddK4gBxg", c:"John Danaher"},
+    {n:"Ezekiel choke from mount", w:"Test pick, mount submission two", u:"https://www.youtube.com/watch?v=KVnengZD1XA", c:"Gracie Ohio"},
+    {n:"Knee on belly basics", w:"On the official test as knee on the stomach", u:"https://www.youtube.com/watch?v=VOBpU-CkND0", c:"Tarik BJJ"}
+  ]},
+  {section:"The Back", block:"Weeks 13 to 16", items:[
+    {n:"Taking the back", w:"The best position in jiu jitsu. Get there on purpose", u:"https://www.youtube.com/watch?v=KGEQnjX21x8", c:"Lachlan Giles"},
+    {n:"Back control, seatbelt and hooks", w:"Stay glued while they try to escape", u:"https://www.youtube.com/watch?v=j6CeXnresG0", c:"Marcelo Garcia"},
+    {n:"Rear naked choke", w:"Test pick for submission from the back", u:"https://www.youtube.com/watch?v=l8-JI7NND3E", c:"John Danaher"},
+    {n:"Bow and arrow choke", w:"Backup gi choke from the back", u:"https://www.youtube.com/watch?v=yrUXIujVGTM", c:"Lachlan Giles"}
+  ]},
+  {section:"Standing", block:"Weeks 13 to 16", items:[
+    {n:"Double leg takedown", w:"Test pick, throw slot one, wrestling", u:"https://www.youtube.com/watch?v=hqgPcm2lDkw", c:"Bernardo Faria"},
+    {n:"Osoto gari", w:"Test pick, throw slot two, judo", u:"https://www.youtube.com/watch?v=f9urF0uIYi8", c:"Travis Stevens"},
+    {n:"Pulling guard safely", w:"If you pull, pull with grips and a plan", u:"https://www.youtube.com/watch?v=NDxdCNtFokU", c:"BJJ Fundamentals"},
+    {n:"Grip fighting basics", w:"Whoever wins grips wins the exchange", u:"https://www.youtube.com/watch?v=yquAL8CBldY", c:"John Danaher"}
+  ]}
+];
+
+const STATUS = [
+  {cls:"s0", label:"NOT STARTED"},
+  {cls:"s1", label:"DRILLING"},
+  {cls:"s2", label:"SOLID"}
+];
+const LS_KEY = "pbjj_status_v1";
+let state = {};
+try{ state = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }catch(e){ state = {}; }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+function renderOfficial(){
+  let html = "";
+  OFFICIAL_TEST.forEach(cat => {
+    html += `<div class="cat"><div class="cathead"><span class="catname">${cat.cat}</span><span class="catreq">${cat.req}</span></div>`;
+    cat.picks.forEach(p => {
+      html += `<div class="pick">
+        <div class="info"><div class="name">${p.n}</div><div class="by">${p.c}</div></div>
+        <a class="watch" href="${p.u}" target="_blank" rel="noopener">Watch</a>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("officiallist").innerHTML = html;
+}
+
+function renderTech(){
+  let html = "", total = 0;
+  CURRICULUM.forEach((sec, si) => {
+    html += `<div class="secline"><h2>${sec.section}</h2><span class="count">${sec.block} &middot; ${sec.items.length}</span></div>`;
+    sec.items.forEach((t, ti) => {
+      total++;
+      const key = si + "-" + ti;
+      const s = state[key] || 0;
+      html += `<div class="tech">
+        <div class="info"><div class="name">${t.n}</div><div class="why">${t.w} &middot; ${t.c}</div></div>
+        <button class="chipbtn ${STATUS[s].cls}" onclick="cycle('${key}')">${STATUS[s].label}</button>
+        <a class="watch" href="${t.u}" target="_blank" rel="noopener">Watch</a>
+      </div>`;
+    });
+  });
+  document.getElementById("techlist").innerHTML = html;
+  document.getElementById("totalcount").textContent = total;
+  updateTiles();
+}
+
+function cycle(key){
+  state[key] = ((state[key]||0) + 1) % 3;
+  save();
+  renderTech();
+}
+
+function updateTiles(){
+  let solid = 0, drill = 0, total = 0;
+  CURRICULUM.forEach((sec,si)=>sec.items.forEach((t,ti)=>{
+    total++;
+    const s = state[si+"-"+ti]||0;
+    if(s===2) solid++; if(s===1) drill++;
+  }));
+  document.getElementById("t-solid").textContent = solid;
+  document.getElementById("t-drill").textContent = drill;
+  document.getElementById("solidcount").textContent = solid;
+  document.getElementById("beltfill").style.width = (total? (solid/total*100):0) + "%";
+}
+
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    window.scrollTo(0,0);
+  });
+});
+
+renderOfficial();
+renderTech();
+</script>
+</body>
+</html>
